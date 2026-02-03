@@ -1,6 +1,6 @@
-.invoke_handler(tauri::generate_handler![
-  api::openapi::load_openapi_from_file,
-  api::contract::build_method_contract,
-  api::cases::generate_negative_cases,
-  api::runner::run_cases
-])
+// Prevents additional console window on Windows in release, DO NOT REMOVE!!
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+    appsdesktop_lib::run()
+}

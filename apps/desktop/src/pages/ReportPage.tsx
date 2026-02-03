@@ -1,15 +1,16 @@
+import { useState } from "react";
 import type { CaseResult, TestCase } from "../types/run";
 
-export function ReportPage({
+export default function ReportPage({
   cases,
   results,
-  onBack
+  onBack,
 }: {
   cases: TestCase[];
   results: CaseResult[];
   onBack: () => void;
 }) {
-  const caseById = new Map(cases.map(c => [c.id, c]));
+  const caseById = new Map(cases.map((c) => [c.id, c]));
   const [selected, setSelected] = useState<CaseResult | null>(null);
 
   return (
@@ -20,9 +21,9 @@ export function ReportPage({
       </div>
 
       <div style={{ marginTop: 8, display: "flex", gap: 12, fontSize: 12 }}>
-        <div>✅ OK: {results.filter(r => r.ok).length}</div>
-        <div>⚠ Suspicious: {results.filter(r => r.suspicious).length}</div>
-        <div>❌ Errors: {results.filter(r => r.error).length}</div>
+        <div>✅ OK: {results.filter((r) => r.ok).length}</div>
+        <div>⚠ Suspicious: {results.filter((r) => r.suspicious).length}</div>
+        <div>❌ Errors: {results.filter((r) => r.error).length}</div>
       </div>
 
       <div style={{ marginTop: 12, border: "1px solid #ddd", borderRadius: 8, overflow: "hidden" }}>
@@ -37,7 +38,7 @@ export function ReportPage({
             </tr>
           </thead>
           <tbody>
-            {results.map(r => {
+            {results.map((r) => {
               const c = caseById.get(r.caseId);
               const verdict = r.error ? "❌" : r.suspicious ? "⚠" : r.ok ? "✅" : "❌";
               return (
@@ -59,11 +60,19 @@ export function ReportPage({
       </div>
 
       {selected ? (
-        <div style={{
-          position: "fixed", top: 0, right: 0, width: "45%",
-          height: "100%", background: "white", borderLeft: "1px solid #ddd",
-          padding: 16, overflow: "auto"
-        }}>
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            right: 0,
+            width: "45%",
+            height: "100%",
+            background: "white",
+            borderLeft: "1px solid #ddd",
+            padding: 16,
+            overflow: "auto",
+          }}
+        >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <h3 style={{ margin: 0 }}>Case details</h3>
             <button onClick={() => setSelected(null)}>✕</button>
@@ -83,14 +92,9 @@ export function ReportPage({
           </pre>
 
           <h4>Response body</h4>
-          <pre style={{ whiteSpace: "pre-wrap" }}>
-            {selected.responseBody ?? ""}
-          </pre>
+          <pre style={{ whiteSpace: "pre-wrap" }}>{selected.responseBody ?? ""}</pre>
         </div>
       ) : null}
     </div>
   );
 }
-
-// add at top:
-import { useState } from "react";

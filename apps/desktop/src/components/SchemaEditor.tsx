@@ -6,7 +6,7 @@ function updateField(fields: ContractField[], id: string, patch: Partial<Contrac
   return fields.map((f) => (f.id === id ? { ...f, ...patch } : f));
 }
 
-export function SchemaEditor({
+export default function SchemaEditor({
   fields,
   onChange,
   location

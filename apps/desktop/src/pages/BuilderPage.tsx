@@ -1,19 +1,21 @@
 import { useMemo, useState } from "react";
-import { invoke } from "@tauri-apps/api/tauri";
+import { invoke } from "@tauri-apps/api/core";
 import type { MethodContract, ContractField } from "../types/contract";
-import { SchemaEditor } from "../components/SchemaEditor";
 import type { TestCase, RunResponse } from "../types/run";
-import { ReportPage } from "./ReportPage";
+import SchemaEditor from "../components/SchemaEditor";
+import ReportPage from "./ReportPage";
 
-export function BuilderPage({
+export default function BuilderPage({
   contract,
-  onBack
+  onBack,
 }: {
   contract: MethodContract;
   onBack: () => void;
 }) {
   const [draft, setDraft] = useState<MethodContract>(contract);
-  const [baseUrl, setBaseUrl] = useState<string>(contract.servers?.[0] ?? "http://localhost:8080");
+  const [baseUrl, setBaseUrl] = useState<string>(
+    contract.servers?.[0] ?? "http://localhost:8080"
+  );
   const [cases, setCases] = useState<TestCase[] | null>(null);
   const [report, setReport] = useState<RunResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,8 +44,8 @@ export function BuilderPage({
           contract: draft,
           cases,
           concurrency: 8,
-          timeoutMs: 8000
-        }
+          timeoutMs: 8000,
+        },
       });
       setReport(resp);
     } finally {
@@ -83,20 +85,34 @@ export function BuilderPage({
       </div>
 
       <h3>Headers</h3>
-      <SchemaEditor fields={draft.headers} onChange={(v) => updateList("headers", v)} location="header" />
+      <SchemaEditor
+        fields={draft.headers}
+        onChange={(v) => updateList("headers", v)}
+        location="header"
+      />
 
       <h3>Query</h3>
-      <SchemaEditor fields={draft.query} onChange={(v) => updateList("query", v)} location="query" />
+      <SchemaEditor
+        fields={draft.query}
+        onChange={(v) => updateList("query", v)}
+        location="query"
+      />
 
       <h3>Path params</h3>
-      <SchemaEditor fields={draft.pathParams} onChange={(v) => updateList("pathParams", v)} location="path" />
+      <SchemaEditor
+        fields={draft.pathParams}
+        onChange={(v) => updateList("pathParams", v)}
+        location="path"
+      />
 
       <h3>Body</h3>
       {!draft.body ? (
         <div style={{ opacity: 0.7 }}>No requestBody in spec</div>
       ) : (
         <div style={{ border: "1px solid #ddd", padding: 12, borderRadius: 8 }}>
-          <div style={{ fontSize: 12, opacity: 0.8 }}>Content-Type: {draft.body.contentType}</div>
+          <div style={{ fontSize: 12, opacity: 0.8 }}>
+            Content-Type: {draft.body.contentType}
+          </div>
           <SchemaEditor
             fields={draft.body.schema.properties ?? []}
             onChange={(v) =>
@@ -104,8 +120,8 @@ export function BuilderPage({
                 ...draft,
                 body: {
                   ...draft.body!,
-                  schema: { ...draft.body!.schema, properties: v }
-                }
+                  schema: { ...draft.body!.schema, properties: v },
+                },
               })
             }
             location="body"
@@ -123,7 +139,10 @@ export function BuilderPage({
             onChange={(e) => {
               try {
                 const v = JSON.parse(e.target.value);
-                setDraft({ ...draft, seed: { ...(draft.seed ?? { query: {} }), headers: v } });
+                setDraft({
+                  ...draft,
+                  seed: { ...(draft.seed ?? { query: {} }), headers: v },
+                });
               } catch {}
             }}
           />
@@ -137,7 +156,10 @@ export function BuilderPage({
             onChange={(e) => {
               try {
                 const v = JSON.parse(e.target.value);
-                setDraft({ ...draft, seed: { ...(draft.seed ?? { headers: {} }), query: v } });
+                setDraft({
+                  ...draft,
+                  seed: { ...(draft.seed ?? { headers: {} }), query: v },
+                });
               } catch {}
             }}
           />

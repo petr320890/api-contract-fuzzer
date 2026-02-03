@@ -82,11 +82,10 @@ fn walk_body_fields(schema: &Value, prefix: Vec<String>, out: &mut Vec<(Vec<Stri
 
             // recursion for object/array
             if f.get("type").and_then(|x| x.as_str()) == Some("object") {
-                walk_body_fields(f, p2, out);
+                walk_body_fields(f, p2.clone(), out);
             }
             if f.get("type").and_then(|x| x.as_str()) == Some("array") {
                 if let Some(items) = f.get("items") {
-                    // for arrays, point to items too (optional later)
                     if items.get("type").and_then(|x| x.as_str()) == Some("object") {
                         walk_body_fields(items, p2, out);
                     }

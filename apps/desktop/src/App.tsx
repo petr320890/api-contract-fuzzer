@@ -1,15 +1,38 @@
 import { useState } from "react";
-import { ImportPage } from "./pages/ImportPage";
-import { EndpointsPage } from "./pages/EndpointsPage";
+import type { MethodContract } from "./types/contract";
 
-function App() {
-  const [spec, setSpec] = useState<any>(null);
+import ImportPage from "./pages/ImportPage";
+import EndpointsPage from "./pages/EndpointsPage";
+import BuilderPage from "./pages/BuilderPage";
 
+export default function App() {
+  const [spec, setSpec] = useState<any | null>(null);
+  const [contract, setContract] = useState<MethodContract | null>(null);
+
+  // 1) Import OpenAPI
   if (!spec) {
-    return <ImportPage onLoaded={setSpec} />;
+    return (
+      <ImportPage
+        onLoaded={(loadedSpec) => {
+          setSpec(loadedSpec);
+          setContract(null);
+        }}
+      />
+    );
   }
 
-  return <EndpointsPage spec={spec} />;
-}
+  // 2) Pick endpoint -> build MethodContract
+  if (!contract) {
+    return (
+      <EndpointsPage
+        spec={spec}
+        onSelect={(c) => {
+          setContract(c);
+        }}
+      />
+    );
+  }
 
-export default App;
+  // 3) Builder (он внутри сам делает Run -> Report)
+  return <BuilderPage contract={contract} onBack={() => setContract(null)} />;
+}
